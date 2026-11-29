@@ -1,0 +1,33 @@
+branch: fleet/im-fleet-rebuild-and-reopen-after-install
+glyph: IM
+color: '#FFA657'
+title: Fleet rebuild and reopen after install
+titleHistory:
+- '[Image #1]'
+- Fix Ship hanging on no-op branches
+- 'Ship: flag branches that add nothing'
+- 'Fleet fix: ship to main, then'
+- Fleet release build and manual test
+- Fleet restarted on new merge-check build
+- Atrium-v2 worktree cleanup safety check
+- Adding processes to synced fleet.yml
+- Explain fleet's ghost rows from closed
+- Remove stale branch rows from fleet
+- Ship dialog skipped bg-bug-fixes branch
+- Ship deploys main plus ticked branches
+- Ship skipped BUG FIXES session
+- BUG FIXES skipped in Ship deploy
+- Conta Atrium deploy failed after merge
+- Retry failed deploy of main
+- Fleet ship merged, app not rebuilt
+- Set up Ship to install fleet
+state: done
+prompts: 18
+recap:
+- User asked whether the Fleet build is done and if they must restart
+- Build is running in the background and takes a few minutes
+- Keep Fleet open for now; do not close it yet
+- Once the install finishes, quit and reopen Fleet
+lastMachine: MacBook Pro de Lucas
+updatedAt: 2026-11-29T20:02:22Z
+archived: false
