@@ -31,6 +31,8 @@ pub struct ShipInfo {
     pub default_branch: String,
     pub deploys: Vec<state_branch::DeployEntry>,
     pub shipping: bool,
+    /// The last Ship/deploy run's output on this Mac, if any (see `streaming_runner`).
+    pub log_path: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -140,6 +142,7 @@ pub async fn ship_info(app: AppHandle, project_id: String) -> Result<ShipInfo, S
             default_branch: c.default_branch.clone(),
             deploys: state_branch::read_deploys(&git, state_branch::REMOTE),
             shipping: shipping().lock().contains(&p.id),
+            log_path: Some(ship_log_path(&p.id)).filter(|f| f.exists()).map(|f| f.to_string_lossy().to_string()),
         })
     })
     .await
@@ -150,11 +153,28 @@ pub async fn ship_info(app: AppHandle, project_id: String) -> Result<ShipInfo, S
 /// Longest a check, setup or deploy command may run before Ship stops it.
 const SHIP_CMD_TIMEOUT: Duration = Duration::from_secs(45 * 60);
 
+/// Each run's output is also saved here (overwritten by the next run), so a failed deploy
+/// can still be read after the sheet or the app was closed.
+fn ship_log_path(project_id: &str) -> PathBuf {
+    crate::persist::app_dir().join("ship-logs").join(format!("{project_id}.log"))
+}
+
 fn streaming_runner(app: &AppHandle, project_id: &str) -> impl Fn(&Path, &str) -> (i32, String) {
     let (app, pid) = (app.clone(), project_id.to_string());
+    let path = ship_log_path(project_id);
+    let _ = std::fs::create_dir_all(path.parent().unwrap());
+    let file = std::sync::Mutex::new(std::fs::File::create(&path).ok());
+    if let Some(f) = file.lock().unwrap().as_mut() {
+        use std::io::Write;
+        let _ = writeln!(f, "# fleet ship run {}", chrono::Local::now().format("%Y-%m-%d %H:%M:%S"));
+    }
     move |dir: &Path, cmd: &str| {
         let emit = |t: &str| {
             let _ = app.emit("ship-log", serde_json::json!({ "projectId": pid, "text": t }));
+            if let Some(f) = file.lock().unwrap().as_mut() {
+                use std::io::Write;
+                let _ = f.write_all(t.as_bytes());
+            }
         };
         emit(&format!("\n$ {cmd}\n"));
         let shell = crate::shell_env::login_env().get("SHELL").cloned().unwrap_or_else(|| "/bin/zsh".into());

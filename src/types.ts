@@ -160,6 +160,8 @@ export interface ShipCandidate {
 export interface ShipInfo {
   candidates: ShipCandidate[]; checks: string[]; deployCommand?: string | null; mergeStyle: string;
   protected: boolean; defaultBranch: string; deploys: DeployEntry[]; shipping: boolean;
+  /** Where the last Ship/deploy run's output is saved on this Mac. */
+  logPath?: string | null;
 }
 export type BranchResult =
   | { kind: "merged"; commit: string }

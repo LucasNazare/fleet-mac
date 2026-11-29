@@ -391,13 +391,15 @@ export function createMockBackend(): Backend {
         }
       }
       emit("sync-others", [...others]);
-      log("$ ./deploy.sh all\ndeployed\n[exit 0]\n");
-      const tag = `deploy-20261123-14${String(10 + deploys.length).padStart(2, "0")}`;
+      const fails = !!(window as any).__fleetMock?.deployFails;
+      log(fails ? "$ ./deploy.sh all\nnpm ERR! build failed\n[exit 1]\n" : "$ ./deploy.sh all\ndeployed\n[exit 0]\n");
+      const stamp = `deploy-20261123-14${String(10 + deploys.length).padStart(2, "0")}`;
+      const tag = fails ? null : stamp;
       const merged = results.filter(([, r]) => r.kind === "merged").map(([b]) => b);
-      deploys.push({ tag, commit: "abc123", branches: merged, machine: "MacBook Pro", at: new Date().toISOString(), result: "deployed" });
+      deploys.push({ tag: tag ?? `${stamp}-failed`, commit: "abc123", branches: merged, machine: "MacBook Pro", at: new Date().toISOString(), result: fails ? "deploy_failed" : "deployed" });
       syncCfg[projectId] = { ...syncCfg[projectId], lastDeploy: deploys[deploys.length - 1] };
       emitSync();
-      const outcome = { results, mainCommit: "abc123", pushed: true, tag, deployCode: 0, deployOutput: "deployed", error: null, others: [] };
+      const outcome = { results, mainCommit: "abc123", pushed: true, tag, deployCode: fails ? 1 : 0, deployOutput: fails ? "npm ERR! build failed" : "deployed", error: null, others: [] };
       setTimeout(() => emit("ship-done", { projectId, outcome }), 0);
       return outcome;
     },
@@ -571,6 +573,8 @@ export function createMockBackend(): Backend {
       emit("session-updated", { ...s });
     },
     shipConflicts,
+    /** The next Ships' deploy command exits 1. */
+    deployFails: false,
     /** Project at `index` has no origin remote yet. */
     noOriginAt(index: number) { noOrigin.add(projects[index].id); },
     workflows: [] as unknown[],

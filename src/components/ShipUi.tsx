@@ -183,6 +183,7 @@ export function ShipSheet() {
     });
   const outcome = run?.outcome;
   const running = !!run?.running;
+  const deployFailed = !!outcome?.pushed && outcome.deployCode != null && outcome.deployCode !== 0;
   const deployedCount = info?.deploys.filter((d) => d.result === "deployed").length ?? 0;
   return (
     <div className="overlay" onMouseDown={() => !running && close()}>
@@ -209,7 +210,10 @@ export function ShipSheet() {
               {order.map((b) => {
                 const c = byBranch[b];
                 if (!c) return null;
-                const res = outcome?.results.find(([x]) => x === b)?.[1];
+                const last = outcome?.results.find(([x]) => x === b)?.[1];
+                // The last run's result is from before any fix: a branch with a session here
+                // knows its current state (its badge), so a conflict it no longer has is stale.
+                const res = last && !running && c.sessionId && last.kind === "conflict" && c.reason !== "Has a conflict" && c.reason !== "Not pushed yet" ? undefined : last;
                 return (
                   <div
                     key={b}
@@ -275,13 +279,22 @@ export function ShipSheet() {
               <pre className="ship-log" data-testid="ship-log">{(run?.log ?? "").replace(/\x1b\[[0-9;]*[A-Za-z]/g, "").slice(-20000) || "Starting…"}</pre>
             )}
             {outcome && !running && (
-              <div className={`ship-summary ${outcome.error ? "bad" : ""}`} data-testid="ship-summary">
-                {outcome.error ? `✕ ${outcome.error}${outcome.pushed ? "" : " Nothing was shipped; every branch is unchanged."}` : <>
+              <div className={`ship-summary ${outcome.error || deployFailed ? "bad" : ""}`} data-testid="ship-summary">
+                {outcome.error ? `✕ ${outcome.error}${outcome.pushed ? "" : " Nothing was shipped; every branch is unchanged."}` : deployFailed ? <>
+                  ✕ Deploy failed (exit {outcome.deployCode}): {outcome.results.filter(([, r]) => r.kind === "merged").length} merged into {info.defaultBranch}, but <b>production still runs the previous version</b>. The log above says why.
+                </> : <>
                   ✓ {outcome.results.filter(([, r]) => r.kind === "merged").length} shipped
                   {outcome.tag && <> · tagged <code>{outcome.tag}</code></>}
-                  {outcome.deployCode != null && (outcome.deployCode === 0 ? " · deployed" : ` · deploy failed (exit ${outcome.deployCode}) — main stays as pushed; fix forward or Redeploy previous`)}
+                  {outcome.deployCode === 0 && " · deployed"}
                   {outcome.results.some(([, r]) => r.kind === "conflict" || r.kind === "checksFailed") && " · skipped sessions were told why"}
                 </>}
+              </div>
+            )}
+            {deployPending && !running && (
+              <div className="ship-summary bad" data-testid="deploy-pending">
+                ✕ {info.defaultBranch} ({lastDeploy?.commit.slice(0, 7)}) is shipped but not live: its deploy {lastDeploy?.result === "deploy_skipped" ? "was skipped" : "failed"}{lastDeploy ? ` ${ago(lastDeploy.at)}` : ""}.
+                {" "}<button className="btn small primary" onClick={() => void retryDeploy()} data-testid="retry-deploy-ship">Retry deploy of {info.defaultBranch}</button>
+                {info.logPath && <div className="muted small">Last deploy log: <code>{info.logPath}</code></div>}
               </div>
             )}
             <div className="sheet-actions">

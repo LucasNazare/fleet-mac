@@ -131,6 +131,51 @@ test("a conflicting branch is fixed with Claude: from the Ship sheet, the badge,
   await expect(page.getByTestId("other-session")).toHaveCount(0);
 });
 
+test("a failed deploy is an error, and stays visible on the Ship tab until a retry deploys main", async ({ page }) => {
+  await page.goto("/");
+  await page.getByTestId("add-project").click();
+  await enableSync(page);
+  await page.keyboard.press("Meta+n");
+  await mock(page, "syncStop", 0);
+  await page.evaluate(() => { (window as any).__fleetMock.deployFails = true; });
+  await page.keyboard.press("Meta+Shift+d");
+  await page.getByTestId("ship-go").click();
+  const summary = page.getByTestId("ship-summary");
+  await expect(summary).toHaveClass(/bad/);
+  await expect(summary).toContainText("Deploy failed (exit 1)");
+  await expect(summary).toContainText("production still runs the previous version");
+  await expect(page.getByTestId("ship-log")).toContainText("npm ERR! build failed");
+  // Reopened later: the Ship tab still says main isn't live, with a retry.
+  await page.getByTestId("ship-sheet").getByRole("button", { name: "Close" }).click();
+  await page.getByTestId("ship-btn").click();
+  await page.evaluate(() => { (window as any).__fleetMock.deployFails = false; });
+  await expect(page.getByTestId("deploy-pending")).toContainText("shipped but not live");
+  await page.getByTestId("retry-deploy-ship").click();
+  await expect(page.getByTestId("deploy-pending")).toHaveCount(0);
+});
+
+test("a conflict fixed since the last Ship no longer offers Fix with Claude", async ({ page }) => {
+  await page.goto("/");
+  await page.getByTestId("add-project").click();
+  await enableSync(page);
+  await page.keyboard.press("Meta+n");
+  await mock(page, "syncStop", 0);
+  const branch = await page.evaluate(() => (window as any).__fleetMock.sessions[0].branch);
+  await page.evaluate((b) => (window as any).__fleetMock.shipConflicts.add(b), branch);
+  await page.keyboard.press("Meta+Shift+d");
+  await page.getByTestId("ship-go").click();
+  const row = page.locator(`[data-testid="ship-row"][data-branch="${branch}"]`);
+  await expect(row.getByTestId("fix-conflict")).toBeVisible();
+  await page.getByTestId("ship-sheet").getByRole("button", { name: "Close" }).click();
+  // Claude merged main and the fix was pushed.
+  await page.evaluate((b) => (window as any).__fleetMock.shipConflicts.delete(b), branch);
+  await mock(page, "syncStop", 0);
+  await page.getByTestId("ship-btn").click();
+  await expect(row).toBeVisible();
+  await expect(row.getByTestId("fix-conflict")).toHaveCount(0);
+  await expect(row.getByTestId("ship-result")).toHaveCount(0);
+});
+
 test("Ship never opens another project than the one you're in", async ({ page }) => {
   await page.goto("/");
   await page.getByTestId("add-project").click();
