@@ -1,7 +1,7 @@
 branch: fleet/im-fleet-release-build-and-manual-test
 glyph: IM
 color: '#FFA657'
-title: Conta Atrium deploy failed after merge
+title: Retry failed deploy of main
 titleHistory:
 - '[Image #1]'
 - Fix Ship hanging on no-op branches
@@ -17,13 +17,14 @@ titleHistory:
 - Ship deploys main plus ticked branches
 - Ship skipped BUG FIXES session
 - BUG FIXES skipped in Ship deploy
+- Conta Atrium deploy failed after merge
 state: done
-prompts: 14
+prompts: 15
 recap:
-- Ship merged the branch into main, but the deployCommand exited with an error
-- Failed deploys now show red, with a Retry deploy button on the Ship tab
-- Deploy logs are saved to ship-logs/<project-id>.log
-- Changes are uncommitted; all 9 sync-ship e2e tests pass
+- Code already merged to main at 779f3d5
+- Only the deploy step failed, not the merge
+- Retry via Ship sheet → History → Retry deploy
+- Check log for Docker error before retrying
 lastMachine: MacBook Pro de Lucas
-updatedAt: 2026-11-29T19:23:32Z
+updatedAt: 2026-11-29T19:28:16Z
 archived: false
