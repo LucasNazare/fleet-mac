@@ -1,7 +1,7 @@
 branch: fleet/im-fleet-rebuild-and-reopen-after-install
 glyph: IM
 color: '#FFA657'
-title: Fleet rebuild and reopen after install
+title: Fleet app installed from main
 titleHistory:
 - '[Image #1]'
 - Fix Ship hanging on no-op branches
@@ -21,13 +21,14 @@ titleHistory:
 - Retry failed deploy of main
 - Fleet ship merged, app not rebuilt
 - Set up Ship to install fleet
+- Fleet rebuild and reopen after install
 state: done
-prompts: 18
+prompts: 19
 recap:
-- User asked whether the Fleet build is done and if they must restart
-- Build is running in the background and takes a few minutes
-- Keep Fleet open for now; do not close it yet
-- Once the install finishes, quit and reopen Fleet
+- Install script finished with exit 0
+- /Applications/fleet.app now runs the main build from 17:06
+- Quit fleet with ⌘Q and reopen it to load the new version
+- Ship tab now shows the deploy-failed message and Retry deploy button
 lastMachine: MacBook Pro de Lucas
-updatedAt: 2026-11-29T20:02:22Z
+updatedAt: 2026-11-29T20:06:30Z
 archived: false
