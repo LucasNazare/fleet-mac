@@ -35,3 +35,10 @@
   machine: MacBook Pro de Lucas
   at: 2026-11-25T18:31:00Z
   result: shipped
+- tag: ship-20261129-1629
+  commit: bca5d958c60dd8b286ba3a435418b6f5a3465e90
+  branches:
+  - fleet/im-fleet-release-build-and-manual-test
+  machine: MacBook Pro de Lucas
+  at: 2026-11-29T19:29:26Z
+  result: shipped
