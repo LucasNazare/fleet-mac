@@ -1,7 +1,7 @@
 branch: fleet/im-fleet-ship-merged-app-not-rebuilt
 glyph: IM
 color: '#FFA657'
-title: Fleet ship merged, app not rebuilt
+title: Set up Ship to install fleet
 titleHistory:
 - '[Image #1]'
 - Fix Ship hanging on no-op branches
@@ -19,13 +19,14 @@ titleHistory:
 - BUG FIXES skipped in Ship deploy
 - Conta Atrium deploy failed after merge
 - Retry failed deploy of main
-state: needs_reply
-prompts: 16
+- Fleet ship merged, app not rebuilt
+state: done
+prompts: 17
 recap:
-- Ship merged to main and pushed (ship-20261129-1629)
-- Only npm run typecheck ran; nothing was built
-- Installed /Applications/fleet.app is still the old version
-- 'Options: manual build+install, or set deployCommand'
+- Added deployCommand to fleet.yml pointing at a new install script
+- Script builds fleet with tauri and swaps it into /Applications
+- Takes effect on the next Ship; that Ship must carry this change
+- Quit and reopen fleet after the first install; script not yet run
 lastMachine: MacBook Pro de Lucas
-updatedAt: 2026-11-29T19:33:35Z
+updatedAt: 2026-11-29T19:34:48Z
 archived: false
