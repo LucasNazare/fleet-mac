@@ -42,3 +42,10 @@
   machine: MacBook Pro de Lucas
   at: 2026-11-29T19:29:26Z
   result: shipped
+- tag: ship-20261129-1649
+  commit: c0c6b9c7738173c8d481515a4340020d2c3a1358
+  branches:
+  - fleet/im-fleet-ship-merged-app-not-rebuilt
+  machine: MacBook Pro de Lucas
+  at: 2026-11-29T19:50:04Z
+  result: shipped

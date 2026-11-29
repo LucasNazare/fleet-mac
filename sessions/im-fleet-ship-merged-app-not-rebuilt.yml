@@ -28,5 +28,6 @@ recap:
 - Takes effect on the next Ship; that Ship must carry this change
 - Quit and reopen fleet after the first install; script not yet run
 lastMachine: MacBook Pro de Lucas
-updatedAt: 2026-11-29T19:34:48Z
-archived: false
+updatedAt: 2026-11-29T19:50:04Z
+archived: true
+shippedTip: 8eed04656d633e22601565bc56133bcd5b97db63
