@@ -1,7 +1,7 @@
 branch: fleet/im-fleet-release-build-and-manual-test
 glyph: IM
 color: '#FFA657'
-title: BUG FIXES skipped in Ship deploy
+title: Conta Atrium deploy failed after merge
 titleHistory:
 - '[Image #1]'
 - Fix Ship hanging on no-op branches
@@ -16,13 +16,14 @@ titleHistory:
 - Ship dialog skipped bg-bug-fixes branch
 - Ship deploys main plus ticked branches
 - Ship skipped BUG FIXES session
+- BUG FIXES skipped in Ship deploy
 state: done
-prompts: 13
+prompts: 14
 recap:
-- Ship deployed main with only two ticked branches
-- BUG FIXES was busy when the dialog opened, so it was left out
-- Its 4 commits are still not on main
-- Press ⌘⇧D again now that it is idle to ship it
+- Ship merged the branch into main, but the deployCommand exited with an error
+- Failed deploys now show red, with a Retry deploy button on the Ship tab
+- Deploy logs are saved to ship-logs/<project-id>.log
+- Changes are uncommitted; all 9 sync-ship e2e tests pass
 lastMachine: MacBook Pro de Lucas
-updatedAt: 2026-11-27T18:40:48Z
+updatedAt: 2026-11-29T19:23:32Z
 archived: false
