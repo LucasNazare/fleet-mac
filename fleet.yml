@@ -13,7 +13,8 @@ sync:
   fetchIntervalSec: 120
   setup: "npm ci"   # runs in each new session worktree
   checks: ["npm run typecheck"]
-  # deployCommand: ./deploy.sh   # optional; Ship runs it after main is pushed
+  # Ship runs this after main is pushed: builds fleet.app and installs it into /Applications.
+  deployCommand: "./scripts/install.sh"
   mergeStyle: squash
   mainIsProtected: false
 claude:
