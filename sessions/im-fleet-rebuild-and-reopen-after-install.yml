@@ -1,7 +1,7 @@
 branch: fleet/im-fleet-rebuild-and-reopen-after-install
 glyph: IM
 color: '#FFA657'
-title: Fleet app installed from main
+title: Explain context window meter accuracy
 titleHistory:
 - '[Image #1]'
 - Fix Ship hanging on no-op branches
@@ -22,13 +22,14 @@ titleHistory:
 - Fleet ship merged, app not rebuilt
 - Set up Ship to install fleet
 - Fleet rebuild and reopen after install
+- Fleet app installed from main
 state: done
-prompts: 19
+prompts: 20
 recap:
-- Install script finished with exit 0
-- /Applications/fleet.app now runs the main build from 17:06
-- Quit fleet with ⌘Q and reopen it to load the new version
-- Ship tab now shows the deploy-failed message and Retry deploy button
+- Confirmed the bar is the context window meter
+- Traced its value to transcript.rs and the refresh logic
+- Flagged two ways it can show a wrong percentage
+- Offered fixes for /clear reset and 1M window detection
 lastMachine: MacBook Pro de Lucas
-updatedAt: 2026-11-29T20:06:30Z
+updatedAt: 2026-11-30T17:50:55Z
 archived: false
