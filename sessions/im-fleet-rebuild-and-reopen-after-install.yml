@@ -1,7 +1,7 @@
 branch: fleet/im-fleet-rebuild-and-reopen-after-install
 glyph: IM
 color: '#FFA657'
-title: Explain context window meter accuracy
+title: Session context baseline and token usage
 titleHistory:
 - '[Image #1]'
 - Fix Ship hanging on no-op branches
@@ -23,13 +23,14 @@ titleHistory:
 - Set up Ship to install fleet
 - Fleet rebuild and reopen after install
 - Fleet app installed from main
+- Explain context window meter accuracy
 state: done
-prompts: 20
+prompts: 21
 recap:
-- Confirmed the bar is the context window meter
-- Traced its value to transcript.rs and the refresh logic
-- Flagged two ways it can show a wrong percentage
-- Offered fixes for /clear reset and 1M window detection
+- Explained that the first request in this session already used about 53k tokens
+- Attributed the 29% reading to a fixed baseline of system prompt, skills, and MCP tools
+- Suggested running /context in the 99% session to check the real window size
+- Recommended disabling unused MCP servers to shrink the baseline
 lastMachine: MacBook Pro de Lucas
-updatedAt: 2026-11-30T17:50:55Z
+updatedAt: 2026-11-30T17:52:08Z
 archived: false
