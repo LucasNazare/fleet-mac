@@ -1,7 +1,7 @@
 branch: fleet/im-fleet-rebuild-and-reopen-after-install
 glyph: IM
 color: '#FFA657'
-title: Facebook group search for SJC/Jacareí
+title: SJC and Jacareí real estate group
 titleHistory:
 - '[Image #1]'
 - Fix Ship hanging on no-op branches
@@ -25,13 +25,14 @@ titleHistory:
 - Fleet app installed from main
 - Explain context window meter accuracy
 - Session context baseline and token usage
+- Facebook group search for SJC/Jacareí
 state: done
-prompts: 23
+prompts: 24
 recap:
-- Compiled about 400 Facebook groups for São José dos Campos and Jacareí into grupos-sjc-jacarei.md on the Desktop
-- Covered real estate, buy/sell, and 70+ neighborhoods, plus 6 WhatsApp invite links and 11 Instagram realtor profiles
-- Removed look-alike groups from other cities and job groups; flagged unclear neighborhood groups as 'confira'
-- Some WhatsApp links may have expired and 4 groups lack numeric IDs; no groups joined
+- Search finished, with about 400 groups saved to a Desktop markdown file
+- Groups are sorted by city and zone, covering real estate, buy/sell, and neighborhoods
+- 6 WhatsApp invite links may be expired; 11 Instagram profiles included
+- No groups joined or requested; browser closed and nothing is running
 lastMachine: MacBook Pro de Lucas
-updatedAt: 2026-12-03T21:09:40Z
+updatedAt: 2026-12-03T21:09:44Z
 archived: false
