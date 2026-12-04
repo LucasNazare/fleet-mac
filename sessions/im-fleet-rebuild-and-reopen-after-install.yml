@@ -1,7 +1,7 @@
 branch: fleet/im-fleet-rebuild-and-reopen-after-install
 glyph: IM
 color: '#FFA657'
-title: SJC and Jacareí real estate group
+title: 'Grupos SJC e Jacareí: arquivo de'
 titleHistory:
 - '[Image #1]'
 - Fix Ship hanging on no-op branches
@@ -26,13 +26,15 @@ titleHistory:
 - Explain context window meter accuracy
 - Session context baseline and token usage
 - Facebook group search for SJC/Jacareí
+- SJC and Jacareí real estate group
+- 'Grupos SJC-Jacareí: lista pronta no Desktop'
 state: done
-prompts: 24
+prompts: 25
 recap:
-- Search finished, with about 400 groups saved to a Desktop markdown file
-- Groups are sorted by city and zone, covering real estate, buy/sell, and neighborhoods
-- 6 WhatsApp invite links may be expired; 11 Instagram profiles included
-- No groups joined or requested; browser closed and nothing is running
+- Gerado o arquivo grupos-sjc-jacarei.md no Desktop, com cerca de 46 KB
+- 'Organizado em 10 seções: imóveis, compra e venda, grupos por bairro, links, Instagram e listas de bairros'
+- Ofereceu converter o conteúdo em planilha com nome, membros, cidade, categoria e link
+- Aguardando sua escolha entre planilha ou entrar nos grupos indicados
 lastMachine: MacBook Pro de Lucas
-updatedAt: 2026-12-03T21:09:46Z
+updatedAt: 2026-12-04T17:39:09Z
 archived: false
