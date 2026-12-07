@@ -1,7 +1,7 @@
 branch: fleet/im-fleet-rebuild-and-reopen-after-install
 glyph: IM
 color: '#FFA657'
-title: Grupos de WhatsApp de SJC e
+title: 'Ship conflict warning not clearing: stale'
 titleHistory:
 - '[Image #1]'
 - Fix Ship hanging on no-op branches
@@ -29,13 +29,14 @@ titleHistory:
 - SJC and Jacareí real estate group
 - 'Grupos SJC-Jacareí: lista pronta no Desktop'
 - 'Grupos SJC e Jacareí: arquivo de'
-state: done
-prompts: 26
+- Grupos de WhatsApp de SJC e
+state: needs_reply
+prompts: 27
 recap:
-- 'Segunda rodada só de WhatsApp: 23 grupos na seção 7 do arquivo'
-- 'Links diretos novos: 8 de SJC e 2 de Jacareí, tirados de posts do Facebook'
-- 9 grupos de SJC do gruposwhats.app listados pela página, sem link direto (CAPTCHA)
-- Jacareí sem grupos no diretório; próximo passo é pedir links nos grupos do Facebook
+- Warning stayed because the running fleet build predates the stale-conflict change
+- Old logic keyed on a conflict badge that never gets set when nothing merges
+- Ship now hides conflicts once the branch moves past the attempted commit
+- Typecheck, Rust and e2e tests pass; changes uncommitted, rebuild needed
 lastMachine: MacBook Pro de Lucas
-updatedAt: 2026-12-04T17:52:46Z
+updatedAt: 2026-12-07T18:59:00Z
 archived: false
