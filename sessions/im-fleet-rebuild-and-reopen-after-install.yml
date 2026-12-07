@@ -39,5 +39,6 @@ recap:
 - Sessions with uncommitted changes, active work, or unknown state are kept
 - Tests, typecheck and e2e suites pass; nothing committed yet
 lastMachine: MacBook Pro de Lucas
-updatedAt: 2026-12-07T21:39:18Z
-archived: false
+updatedAt: 2026-12-07T21:39:47Z
+archived: true
+shippedTip: 130c7b33bbc21758a194eaf81a6bea840c930312

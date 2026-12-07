@@ -49,3 +49,10 @@
   machine: MacBook Pro de Lucas
   at: 2026-11-29T19:50:04Z
   result: shipped
+- tag: deploy-20261207-1839-failed
+  commit: 4c6c75b3c7b85688562a79255c7e0641649bc1ad
+  branches:
+  - fleet/im-fleet-rebuild-and-reopen-after-install
+  machine: MacBook Pro de Lucas
+  at: 2026-12-07T21:39:47Z
+  result: deploy_failed
