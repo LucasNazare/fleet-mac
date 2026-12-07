@@ -1,7 +1,7 @@
 branch: fleet/im-fleet-rebuild-and-reopen-after-install
 glyph: IM
 color: '#FFA657'
-title: 'Ship conflict warning not clearing: stale'
+title: Close all sessions option with commit
 titleHistory:
 - '[Image #1]'
 - Fix Ship hanging on no-op branches
@@ -30,13 +30,14 @@ titleHistory:
 - 'Grupos SJC-Jacareí: lista pronta no Desktop'
 - 'Grupos SJC e Jacareí: arquivo de'
 - Grupos de WhatsApp de SJC e
+- 'Ship conflict warning not clearing: stale'
 state: needs_reply
-prompts: 27
+prompts: 28
 recap:
-- Warning stayed because the running fleet build predates the stale-conflict change
-- Old logic keyed on a conflict badge that never gets set when nothing merges
-- Ship now hides conflicts once the branch moves past the attempted commit
-- Typecheck, Rust and e2e tests pass; changes uncommitted, rebuild needed
+- Added right-click "Close all sessions…" on projects
+- Sessions close only when their work is committed; others stay open
+- Sessions with uncommitted changes, active work, or unknown state are kept
+- Tests, typecheck and e2e suites pass; nothing committed yet
 lastMachine: MacBook Pro de Lucas
-updatedAt: 2026-12-07T18:59:00Z
+updatedAt: 2026-12-07T21:39:18Z
 archived: false
