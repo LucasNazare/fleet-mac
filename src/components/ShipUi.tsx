@@ -211,9 +211,11 @@ export function ShipSheet() {
                 const c = byBranch[b];
                 if (!c) return null;
                 const last = outcome?.results.find(([x]) => x === b)?.[1];
-                // The last run's result is from before any fix: a branch with a session here
-                // knows its current state (its badge), so a conflict it no longer has is stale.
-                const res = last && !running && c.sessionId && last.kind === "conflict" && c.reason !== "Has a conflict" && c.reason !== "Not pushed yet" ? undefined : last;
+                // A conflict or failed check is about the commit Ship tried: once the branch
+                // has moved on (Claude merged main and the fix was pushed), it's stale.
+                const tried = outcome?.tried?.find(([x]) => x === b)?.[1];
+                const stale = !!last && !running && (last.kind === "conflict" || last.kind === "checksFailed") && !!tried && !!c.head && tried !== c.head;
+                const res = stale ? undefined : last;
                 return (
                   <div
                     key={b}

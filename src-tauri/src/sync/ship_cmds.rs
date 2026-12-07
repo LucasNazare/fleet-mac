@@ -18,6 +18,8 @@ pub struct Candidate {
     pub ready: bool,
     pub reason: Option<String>,
     pub session_id: Option<String>,
+    /// GitHub's tip of the branch now.
+    pub head: String,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -104,6 +106,7 @@ pub async fn ship_info(app: AppHandle, project_id: String) -> Result<ShipInfo, S
                 ready: reason.is_none(),
                 reason,
                 session_id: s.map(|s| s.id.clone()),
+                head: git.rev(&format!("refs/remotes/origin/{}", f.branch)).unwrap_or_default(),
             });
         }
         // Settings changes (fleet.yml, workflow limits) and undo branches ship too.
@@ -130,6 +133,7 @@ pub async fn ship_info(app: AppHandle, project_id: String) -> Result<ShipInfo, S
                 ready: true,
                 reason: None,
                 session_id: None,
+                head: git.rev(&format!("refs/remotes/origin/{b}")).unwrap_or_default(),
             });
         }
         out.sort_by_key(|c| !c.ready);

@@ -102,6 +102,8 @@ export function createMockBackend(): Backend {
   let others: any[] = [];
   const deploys: any[] = [];
   const shipConflicts = new Set<string>();
+  /** Folders with uncommitted changes (for "Close all sessions"). */
+  const dirtyDirs = new Set<string>();
   /** Projects with no origin remote (GitHub sync → Create GitHub repo). */
   const noOrigin = new Set<string>();
   let localWork: Record<string, number> = {};
@@ -201,6 +203,19 @@ export function createMockBackend(): Backend {
         sessions.splice(i, 1);
         emit("session-removed", id);
       }
+    },
+    close_project_sessions: ({ projectId }) => {
+      const kept: { id: string; glyph: string; title: string; reason: string }[] = [];
+      let closed = 0;
+      for (const s of sessions.filter((x) => x.projectId === projectId && !x.archived)) {
+        const dir = s.worktreePath ?? s.cwd;
+        const reason = s.remote ? "runs on a server: check it there" : s.alive && s.state === "working" ? "working" : dirtyDirs.has(dir) ? "1 uncommitted file" : null;
+        if (reason) { kept.push({ id: s.id, glyph: s.glyph, title: s.title, reason }); continue; }
+        Object.assign(s, { archived: true, alive: false, state: "idle", pendingQuestion: null });
+        emit("session-updated", { ...s });
+        closed++;
+      }
+      return { closed, kept };
     },
     rename_session: ({ id, title }) => {
       const s = sessions.find((s) => s.id === id)!;
@@ -367,8 +382,8 @@ export function createMockBackend(): Backend {
     ship_info: ({ projectId }) => {
       const local = sessions.filter((s) => s.projectId === projectId && !s.archived && s.branch && s.sync);
       const candidates = [
-        ...local.map((s) => ({ branch: s.branch, title: s.title, glyph: s.glyph, color: s.color, commits: 2, stat: "3 files changed, 40 insertions(+), 2 deletions(-)", machine: "MacBook Pro", state: s.state, ready: s.state !== "working" && s.sync?.badge === "pushed", reason: s.state === "working" ? "Working" : s.sync?.badge === "conflict" ? "Has a conflict" : s.sync?.badge !== "pushed" ? "Not pushed yet" : null, sessionId: s.id })),
-        ...others.filter((o) => o.projectId === projectId).map((o) => ({ branch: o.branch, title: o.title, glyph: o.glyph, color: o.color, commits: o.commits, stat: "1 file changed", machine: o.lastMachine, state: o.state, ready: true, reason: null, sessionId: null })),
+        ...local.map((s) => ({ branch: s.branch, title: s.title, glyph: s.glyph, color: s.color, commits: 2, stat: "3 files changed, 40 insertions(+), 2 deletions(-)", machine: "MacBook Pro", state: s.state, ready: s.state !== "working" && s.sync?.badge === "pushed", reason: s.state === "working" ? "Working" : s.sync?.badge === "conflict" ? "Has a conflict" : s.sync?.badge !== "pushed" ? "Not pushed yet" : null, sessionId: s.id, head: `h${s.promptCount ?? 0}` })),
+        ...others.filter((o) => o.projectId === projectId).map((o) => ({ branch: o.branch, title: o.title, glyph: o.glyph, color: o.color, commits: o.commits, stat: "1 file changed", machine: o.lastMachine, state: o.state, ready: true, reason: null, sessionId: null, head: "o1" })),
       ];
       const cfg = syncCfg[projectId]?.config?.sync ?? {};
       return { candidates, checks: ["npm run lint", "npm test"], deployCommand: cfg.deployCommand ?? "./deploy.sh all", mergeStyle: "squash", protected: false, defaultBranch: "main", deploys: [...deploys], shipping: false };
@@ -376,12 +391,16 @@ export function createMockBackend(): Backend {
     ship_run: ({ projectId, branches }) => {
       const log = (text: string) => emit("ship-log", { projectId, text });
       const results: [string, any][] = [];
+      const head = (b: string) => { const s = sessions.find((x) => x.branch === b); return s ? `h${s.promptCount ?? 0}` : "o1"; };
+      const tried: [string, string][] = branches.map((b: string) => [b, head(b)]);
+      // Like ship.rs: main is pushed (and skipped sessions told) only if something merged.
+      const anyMerged = branches.some((b: string) => !shipConflicts.has(b));
       for (const b of branches) {
         emit("ship-progress", { projectId, step: "merge", branch: b });
         log(`\n$ npm run lint\n✓ lint\n$ npm test\n`);
         if (shipConflicts.has(b)) {
           results.push([b, { kind: "conflict", files: ["src/fee.ts"], output: "CONFLICT (content): Merge conflict in src/fee.ts" }]);
-          const s = sessions.find((x) => x.branch === b);
+          const s = anyMerged ? sessions.find((x) => x.branch === b) : undefined;
           if (s) { Object.assign(s, { state: "needs_reply", pendingQuestion: "Ship skipped this branch: it conflicts with main in src/fee.ts.", sync: { ...s.sync!, badge: "conflict", detail: "Conflicts with main in src/fee.ts" } }); emit("session-updated", { ...s }); }
         } else {
           results.push([b, { kind: "merged", commit: Math.random().toString(16).slice(2, 10) }]);
@@ -391,6 +410,11 @@ export function createMockBackend(): Backend {
         }
       }
       emit("sync-others", [...others]);
+      if (!anyMerged) {
+        const outcome = { results, mainCommit: null, pushed: false, tag: null, deployCode: null, deployOutput: null, error: "Nothing to ship: no branch merged.", others: [], tried };
+        setTimeout(() => emit("ship-done", { projectId, outcome }), 0);
+        return outcome;
+      }
       const fails = !!(window as any).__fleetMock?.deployFails;
       log(fails ? "$ ./deploy.sh all\nnpm ERR! build failed\n[exit 1]\n" : "$ ./deploy.sh all\ndeployed\n[exit 0]\n");
       const stamp = `deploy-20261123-14${String(10 + deploys.length).padStart(2, "0")}`;
@@ -399,7 +423,7 @@ export function createMockBackend(): Backend {
       deploys.push({ tag: tag ?? `${stamp}-failed`, commit: "abc123", branches: merged, machine: "MacBook Pro", at: new Date().toISOString(), result: fails ? "deploy_failed" : "deployed" });
       syncCfg[projectId] = { ...syncCfg[projectId], lastDeploy: deploys[deploys.length - 1] };
       emitSync();
-      const outcome = { results, mainCommit: "abc123", pushed: true, tag, deployCode: fails ? 1 : 0, deployOutput: fails ? "npm ERR! build failed" : "deployed", error: null, others: [] };
+      const outcome = { results, mainCommit: "abc123", pushed: true, tag, deployCode: fails ? 1 : 0, deployOutput: fails ? "npm ERR! build failed" : "deployed", error: null, others: [], tried };
       setTimeout(() => emit("ship-done", { projectId, outcome }), 0);
       return outcome;
     },
@@ -533,6 +557,7 @@ export function createMockBackend(): Backend {
   };
 
   (window as any).__fleetMock = {
+    dirtyDirs,
     setState(index: number, state: SessionState, question?: string) {
       const s = sessions[index];
       Object.assign(s, { state, stateSince: Date.now(), pendingQuestion: question ?? null });

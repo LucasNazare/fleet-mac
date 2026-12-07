@@ -75,6 +75,31 @@ fn read_git(root: &Path, args: &[&str], ok_codes: &[i32]) -> R<String> {
     }
 }
 
+/// How many files in `dir`'s checkout aren't committed (changed, staged or untracked;
+/// ignored files don't count). Err when it isn't a git repo or git fails.
+pub(crate) fn uncommitted(dir: &Path) -> Result<usize, String> {
+    if !dir.is_dir() {
+        return Err("its folder is gone".into());
+    }
+    read_git(dir, &["status", "--porcelain", "-z", "--untracked-files=normal"], &[])
+        .map(|t| count_porcelain_z(&t))
+        .map_err(|_| "not a git repo: can't tell if it's committed".to_string())
+}
+
+/// Entries in `git status --porcelain -z` output ("XY path\0"; a rename or copy is followed
+/// by its source path, which isn't another file).
+fn count_porcelain_z(t: &str) -> usize {
+    let mut parts = t.split('\0').filter(|p| !p.is_empty());
+    let mut n = 0;
+    while let Some(e) = parts.next() {
+        n += 1;
+        if e.starts_with('R') || e.starts_with('C') {
+            parts.next();
+        }
+    }
+    n
+}
+
 fn read_git_bytes(root: &Path, args: &[&str]) -> Option<Vec<u8>> {
     let out = git_cmd(root).env("GIT_OPTIONAL_LOCKS", "0").args(args).stdin(Stdio::null()).output().ok()?;
     out.status.success().then_some(out.stdout)
@@ -567,6 +592,23 @@ mod tests {
         assert_eq!(staged, "a\nB1\nc\nd\n");
         let st = git::parse_status(&read_git(&dir, &["status", "--porcelain=v2", "--branch", "-z"], &[]).unwrap());
         assert_eq!((st.files[0].index, st.files[0].worktree), ('M', 'M'));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// "Close all sessions" keeps a session open while its folder has uncommitted work.
+    #[test]
+    fn uncommitted_counts_changed_staged_untracked_not_ignored() {
+        let dir = std::env::temp_dir().join(format!("fleet-dirty-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        assert!(uncommitted(&dir).is_err(), "not a repo");
+        sh(&dir, "git init -q -b main && echo a > a.txt && echo b > b.txt && echo 'ignored/' > .gitignore && git add . && git -c user.name=t -c user.email=t@t commit -qm init");
+        assert_eq!(uncommitted(&dir), Ok(0));
+        sh(&dir, "mkdir ignored && echo x > ignored/x");
+        assert_eq!(uncommitted(&dir), Ok(0), "ignored files don't count");
+        sh(&dir, "git mv a.txt renamed.txt && echo c > b.txt && echo n > new.txt");
+        assert_eq!(uncommitted(&dir), Ok(3), "rename, change, untracked");
+        assert!(uncommitted(&dir.join("gone")).is_err());
         let _ = std::fs::remove_dir_all(&dir);
     }
 

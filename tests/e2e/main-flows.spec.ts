@@ -261,3 +261,31 @@ test("paste sends the clipboard once", async ({ page }) => {
   await page.keyboard.type("!");
   await expect.poll(async () => (await typed()).slice(start)).toBe("hello world!");
 });
+
+test("Close all sessions archives the committed ones and keeps uncommitted or working ones open", async ({ page }) => {
+  await page.goto("/");
+  await addProject(page);
+  await newSession(page, "Committed work");
+  await newSession(page, "Uncommitted work");
+  await newSession(page, "Busy one");
+  await expect(page.getByTestId("session-row")).toHaveCount(3);
+  await page.evaluate(() => {
+    const m = (window as any).__fleetMock;
+    const s = m.sessions.find((x: any) => x.title === "Uncommitted work");
+    s.worktreePath = "/tmp/wt-dirty";
+    m.dirtyDirs.add("/tmp/wt-dirty");
+    m.setState(m.sessions.findIndex((x: any) => x.title === "Committed work"), "done");
+    m.setState(m.sessions.findIndex((x: any) => x.title === "Uncommitted work"), "done");
+    m.setState(m.sessions.findIndex((x: any) => x.title === "Busy one"), "working");
+  });
+  await page.locator(".group-header").first().click({ button: "right" });
+  await page.getByText("Close all sessions…").click();
+  await page.getByTestId("dialog-ok").click();
+  await expect(page.locator(".toast")).toContainText("Closed 1 session. Kept open:");
+  await expect(page.locator(".toast")).toContainText("Uncommitted work (1 uncommitted file)");
+  await expect(page.locator(".toast")).toContainText("Busy one (working)");
+  await expect(page.getByTestId("session-row")).toHaveCount(2);
+  await expect(page.getByTestId("session-row").filter({ hasText: "Uncommitted work" })).toHaveCount(1);
+  await expect(page.getByTestId("session-row").filter({ hasText: "Busy one" })).toHaveCount(1);
+  await expect(page.getByText("Archived (1)")).toBeVisible();
+});

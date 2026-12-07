@@ -156,6 +156,8 @@ export interface OtherSession {
 export interface ShipCandidate {
   branch: string; title: string; glyph: string; color: string; commits: number; stat: string; machine: string;
   state: string; ready: boolean; reason?: string | null; sessionId?: string | null;
+  /** GitHub's tip of the branch now. */
+  head?: string;
 }
 export interface ShipInfo {
   candidates: ShipCandidate[]; checks: string[]; deployCommand?: string | null; mergeStyle: string;
@@ -172,6 +174,8 @@ export interface ShipOutcome {
   results: [string, BranchResult][]; mainCommit?: string | null; pushed: boolean; tag?: string | null;
   deployCode?: number | null; deployOutput?: string | null; error?: string | null; others: string[];
   tips?: [string, string][]; moved?: string[];
+  /** GitHub's tip of every branch this run tried. */
+  tried?: [string, string][];
 }
 export interface ShippedCommit { commit: string; subject: string; at: number; branch: string }
 export interface WorkflowFinding { path: string; before: string; after: string }

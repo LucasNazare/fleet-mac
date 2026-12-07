@@ -13,6 +13,7 @@ import { editorProject } from "./editor/QuickOpen";
 import { ProjectSyncPill, LocalWorkBanner } from "./SyncUi";
 import { OtherComputers } from "./ShipUi";
 import { useSync } from "../store/sync";
+import { confirmDialog } from "./Dialogs";
 
 function ModeTabs() {
   const { sidebarMode, setUi } = useFleet();
@@ -158,10 +159,31 @@ function SessionSidebar({ searchRef }: { searchRef: React.RefObject<HTMLInputEle
                 { label: "GitHub sync status…", onClick: () => useSync.setState({ setup: menu.id }) },
               ];
             })(),
+            { label: "Close all sessions…", onClick: () => closeAll(menu.id) },
             { label: "Remove project from fleet", danger: true, onClick: () => void invoke("remove_project", { id: menu.id }) },
           ]}
         />
       )}
     </aside>
   );
+}
+
+/** Archive every session of a project whose work is committed; the rest stay open. */
+function closeAll(projectId: string) {
+  const name = useFleet.getState().projects.find((p) => p.id === projectId)?.name ?? "this project";
+  confirmDialog({
+    title: `Close all sessions in ${name}?`,
+    body: <>Each session is archived (resume it later). A session with uncommitted changes, or one that's working, stays open.</>,
+    confirmLabel: "Close all",
+    onConfirm: async () => {
+      try {
+        const r = await invoke<{ closed: number; kept: { glyph: string; title: string; reason: string }[] }>("close_project_sessions", { projectId });
+        const closed = `Closed ${r.closed} session${r.closed === 1 ? "" : "s"}`;
+        if (!r.kept.length) useFleet.getState().showToast(closed);
+        else useFleet.getState().showToast(`${closed}. Kept open: ${r.kept.map((k) => `${k.glyph} · ${k.title} (${k.reason})`).join(", ")}`);
+      } catch (e) {
+        useFleet.getState().showToast(String(e), "error");
+      }
+    },
+  });
 }

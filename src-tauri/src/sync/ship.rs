@@ -68,6 +68,9 @@ pub struct ShipOutcome {
     pub tips: Vec<(String, String)>,
     /// Merged branches that gained commits during the Ship: not deleted, carried over instead.
     pub moved: Vec<String>,
+    /// GitHub's tip of every branch Ship tried, merged or skipped: (branch, sha). The sheet
+    /// drops a conflict/check result once the branch has moved past it (it was fixed).
+    pub tried: Vec<(String, String)>,
 }
 
 #[derive(Debug, Clone, serde::Serialize)]
@@ -269,6 +272,7 @@ pub fn ship(inp: &ShipInput) -> ShipOutcome {
                 continue;
             }
             let tip = g.rev(&format!("refs/remotes/origin/{}", b.branch)).unwrap_or_default();
+            out.tried.push((b.branch.clone(), tip.clone()));
             match merge_one(inp, &d, &head, b) {
                 Ok(Some(h)) => {
                     head = h.clone();
@@ -600,6 +604,10 @@ mod tests {
         // Merged branches gone + archived; the conflicting and the unselected one need a rebase.
         assert!(bare.rev("refs/heads/fleet/a").is_none() && bare.rev("refs/heads/fleet/c").is_none());
         assert!(bare.rev("refs/heads/fleet/b").is_some());
+        // The commit Ship tried is recorded for skipped branches too (the sheet hides the
+        // conflict once the branch moves past it).
+        assert!(out.tried.iter().any(|(b, sha)| b == "fleet/b" && bare.rev("refs/heads/fleet/b").as_ref() == Some(sha)), "{:?}", out.tried);
+        assert_eq!(out.tried.len(), 3);
         let files: std::collections::HashMap<String, SessionFile> = state_branch::read_sessions(&bare, "fleet-state").into_iter().map(|(_, f)| (f.branch.clone(), f)).collect();
         assert!(files["fleet/a"].archived && files["fleet/c"].archived);
         assert!(!files["fleet/b"].archived && files["fleet/b"].needs_rebase);

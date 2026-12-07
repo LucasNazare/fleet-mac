@@ -159,6 +159,9 @@ every reply, which would hide "done"); it only un-sticks sessions that were inte
   recent). ⌘⇧N opens the sheet for a first prompt, permission mode or **its own git worktree**
   (`.fleet/worktrees/<slug>` on `fleet/<slug>`, `.fleet/` added to `.git/info/exclude`). Closing a
   worktree session offers keep / merge & remove / delete worktree and branch.
+- Project right-click → **Close all sessions…** archives every session whose folder (its worktree,
+  or the project checkout) has nothing uncommitted. Sessions with uncommitted changes, working ones,
+  SSH ones and ones outside a git repo stay open; the toast lists them and why.
 - Quitting and reopening restores sessions (`claude --resume`), panel sizes and open editor tabs.
 - Settings (⌘,) are stored in `~/Library/Application Support/fleet/settings.json`: theme, fonts,
   session colours, claude path / default args / permission mode / model / live titles, terminal,

@@ -684,6 +684,74 @@ pub(crate) fn can_resume(s: &Session) -> bool {
 #[tauri::command]
 fn close_session(id: String, archive: bool, fleet: State<Fleet>, app: AppHandle) -> R<()> {
     let mut store = fleet.store.lock();
+    close_locked(&app, &fleet, &mut store, &id, archive);
+    update_badge(&app, &store);
+    fleet.mark_dirty();
+    Ok(())
+}
+
+/// A session "Close all sessions" left open, and why.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct KeptSession {
+    id: String,
+    glyph: String,
+    title: String,
+    reason: String,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct CloseAllResult {
+    closed: usize,
+    kept: Vec<KeptSession>,
+}
+
+/// Archive every open session of a project whose work is committed. A session with
+/// uncommitted changes in its folder (its worktree, or the project checkout it shares),
+/// one that's working, or one whose folder can't be checked (SSH, not a git repo) stays open.
+#[tauri::command]
+async fn close_project_sessions(project_id: String, app: AppHandle) -> R<CloseAllResult> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let fleet = app.state::<Fleet>();
+        let open: Vec<Session> = fleet.store.lock().sessions.iter().filter(|s| s.project_id == project_id && !s.archived).cloned().collect();
+        // git runs without the store lock; one status per folder.
+        let mut dirty: HashMap<String, Result<usize, String>> = HashMap::new();
+        let mut kept = vec![];
+        let mut to_close = vec![];
+        for s in &open {
+            let reason = if s.remote.is_some() {
+                Some("runs on a server: check it there".to_string())
+            } else if s.alive && s.state == SessionState::Working {
+                Some("working".to_string())
+            } else {
+                let dir = s.worktree_path.clone().unwrap_or_else(|| s.cwd.clone());
+                match dirty.entry(dir.clone()).or_insert_with(|| git_cmds::uncommitted(Path::new(&dir))) {
+                    Ok(0) => None,
+                    Ok(n) => Some(format!("{n} uncommitted file{}", if *n == 1 { "" } else { "s" })),
+                    Err(e) => Some(e.clone()),
+                }
+            };
+            match reason {
+                Some(reason) => kept.push(KeptSession { id: s.id.clone(), glyph: s.glyph.clone(), title: s.title.clone(), reason }),
+                None => to_close.push(s.id.clone()),
+            }
+        }
+        let mut store = fleet.store.lock();
+        for id in &to_close {
+            close_locked(&app, &fleet, &mut store, id, true);
+        }
+        update_badge(&app, &store);
+        fleet.mark_dirty();
+        Ok(CloseAllResult { closed: to_close.len(), kept })
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+fn close_locked(app: &AppHandle, fleet: &Fleet, store: &mut Store, id: &str, archive: bool) {
+    let app = app.clone();
+    let id = id.to_string();
     if let Some(s) = store.sessions.iter_mut().find(|s| s.id == id) {
         s.alive = false;
     }
@@ -706,9 +774,6 @@ fn close_session(id: String, archive: bool, fleet: State<Fleet>, app: AppHandle)
         store.sessions.retain(|s| s.id != id);
         let _ = app.emit("session-removed", &id);
     }
-    update_badge(&app, &store);
-    fleet.mark_dirty();
-    Ok(())
 }
 
 #[tauri::command]
@@ -1125,6 +1190,7 @@ pub fn run() {
             pty_resize,
             restart_session,
             close_session,
+            close_project_sessions,
             rename_session,
             pin_identity,
             set_visible,

@@ -110,7 +110,7 @@ test("a conflicting branch is fixed with Claude: from the Ship sheet, the badge,
   await page.evaluate((b) => b.forEach((x) => (window as any).__fleetMock.shipConflicts.add(x)), [branch, other]);
   await page.keyboard.press("Meta+Shift+d");
   await page.getByTestId("ship-go").click();
-  await expect(page.getByTestId("ship-summary")).toContainText("0 shipped");
+  await expect(page.getByTestId("ship-summary")).toContainText("Nothing to ship");
   // Its own session (idle, open) gets the fix prompt; the sheet closes onto it.
   await page.locator(`[data-testid="ship-row"][data-branch="${branch}"]`).getByTestId("fix-conflict").click();
   await expect(page.getByTestId("ship-sheet")).toHaveCount(0);
@@ -165,6 +165,12 @@ test("a conflict fixed since the last Ship no longer offers Fix with Claude", as
   await page.keyboard.press("Meta+Shift+d");
   await page.getByTestId("ship-go").click();
   const row = page.locator(`[data-testid="ship-row"][data-branch="${branch}"]`);
+  await expect(row.getByTestId("fix-conflict")).toBeVisible();
+  await page.getByTestId("ship-sheet").getByRole("button", { name: "Close" }).click();
+  // Nothing was pushed, so the session isn't marked: reopened, the conflict still shows
+  // because the branch hasn't moved since Ship tried it.
+  await page.getByTestId("ship-btn").click();
+  await expect(row.getByTestId("ship-result")).toHaveAttribute("data-kind", "conflict");
   await expect(row.getByTestId("fix-conflict")).toBeVisible();
   await page.getByTestId("ship-sheet").getByRole("button", { name: "Close" }).click();
   // Claude merged main and the fix was pushed.
