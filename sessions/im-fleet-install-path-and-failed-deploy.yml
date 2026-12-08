@@ -34,7 +34,7 @@ titleHistory:
 - Close all sessions option with commit
 - Fleet install path and failed deploy
 - Compare Fleet build with today's main
-state: done
+state: working
 prompts: 31
 recap:
 - Today's fleet build is installed at /Applications/fleet.app
@@ -42,5 +42,5 @@ recap:
 - Quit fleet with ⌘Q and reopen from /Applications to load it
 - Old Nov 29 build kept as fleet.app.old; the Nov 25 copy is gone
 lastMachine: MacBook Pro de Lucas
-updatedAt: 2026-12-08T01:48:57Z
+updatedAt: 2026-12-08T01:51:25Z
 archived: false
