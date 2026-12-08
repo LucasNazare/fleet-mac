@@ -1,7 +1,7 @@
 branch: fleet/im-fleet-install-path-and-failed-deploy
 glyph: IM
 color: '#FFA657'
-title: Compare Fleet build with today's main
+title: Install fleet to Applications, Nov 29
 titleHistory:
 - '[Image #1]'
 - Fix Ship hanging on no-op branches
@@ -33,13 +33,14 @@ titleHistory:
 - 'Ship conflict warning not clearing: stale'
 - Close all sessions option with commit
 - Fleet install path and failed deploy
-state: needs_reply
-prompts: 30
+- Compare Fleet build with today's main
+state: done
+prompts: 31
 recap:
-- Identified the open copy as the Nov 29 build, missing today's changes
-- Found today's Ship failed because an older Nov 25 copy ran it
-- Built today's main successfully (fleet.app, 40 MB)
-- Offered to install it or retry the deploy from the Ship sheet
+- Today's fleet build is installed at /Applications/fleet.app
+- Close all sessions command confirmed present in the new build
+- Quit fleet with ⌘Q and reopen from /Applications to load it
+- Old Nov 29 build kept as fleet.app.old; the Nov 25 copy is gone
 lastMachine: MacBook Pro de Lucas
-updatedAt: 2026-12-08T01:45:40Z
+updatedAt: 2026-12-08T01:48:57Z
 archived: false
