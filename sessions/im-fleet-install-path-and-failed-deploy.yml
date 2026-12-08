@@ -1,0 +1,44 @@
+branch: fleet/im-fleet-install-path-and-failed-deploy
+glyph: IM
+color: '#FFA657'
+title: Fleet install path and failed deploy
+titleHistory:
+- '[Image #1]'
+- Fix Ship hanging on no-op branches
+- 'Ship: flag branches that add nothing'
+- 'Fleet fix: ship to main, then'
+- Fleet release build and manual test
+- Fleet restarted on new merge-check build
+- Atrium-v2 worktree cleanup safety check
+- Adding processes to synced fleet.yml
+- Explain fleet's ghost rows from closed
+- Remove stale branch rows from fleet
+- Ship dialog skipped bg-bug-fixes branch
+- Ship deploys main plus ticked branches
+- Ship skipped BUG FIXES session
+- BUG FIXES skipped in Ship deploy
+- Conta Atrium deploy failed after merge
+- Retry failed deploy of main
+- Fleet ship merged, app not rebuilt
+- Set up Ship to install fleet
+- Fleet rebuild and reopen after install
+- Fleet app installed from main
+- Explain context window meter accuracy
+- Session context baseline and token usage
+- Facebook group search for SJC/Jacareí
+- SJC and Jacareí real estate group
+- 'Grupos SJC-Jacareí: lista pronta no Desktop'
+- 'Grupos SJC e Jacareí: arquivo de'
+- Grupos de WhatsApp de SJC e
+- 'Ship conflict warning not clearing: stale'
+- Close all sessions option with commit
+state: needs_reply
+prompts: 29
+recap:
+- Ship installs fleet into /Applications/fleet.app, not the copy you open
+- Open copy is a Nov 25 build from ~/Desktop, so it misses installs
+- Today's Ship merged main but its deploy failed; /Applications is still Nov 29
+- 'Next: run install.sh to surface the build error, then reopen from /Applications'
+lastMachine: MacBook Pro de Lucas
+updatedAt: 2026-12-08T01:40:31Z
+archived: false
