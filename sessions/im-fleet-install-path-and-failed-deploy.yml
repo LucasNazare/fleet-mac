@@ -1,7 +1,7 @@
 branch: fleet/im-fleet-install-path-and-failed-deploy
 glyph: IM
 color: '#FFA657'
-title: Fleet install path and failed deploy
+title: Compare Fleet build with today's main
 titleHistory:
 - '[Image #1]'
 - Fix Ship hanging on no-op branches
@@ -32,13 +32,14 @@ titleHistory:
 - Grupos de WhatsApp de SJC e
 - 'Ship conflict warning not clearing: stale'
 - Close all sessions option with commit
+- Fleet install path and failed deploy
 state: needs_reply
-prompts: 29
+prompts: 30
 recap:
-- Ship installs fleet into /Applications/fleet.app, not the copy you open
-- Open copy is a Nov 25 build from ~/Desktop, so it misses installs
-- Today's Ship merged main but its deploy failed; /Applications is still Nov 29
-- 'Next: run install.sh to surface the build error, then reopen from /Applications'
+- Identified the open copy as the Nov 29 build, missing today's changes
+- Found today's Ship failed because an older Nov 25 copy ran it
+- Built today's main successfully (fleet.app, 40 MB)
+- Offered to install it or retry the deploy from the Ship sheet
 lastMachine: MacBook Pro de Lucas
-updatedAt: 2026-12-08T01:40:31Z
+updatedAt: 2026-12-08T01:45:40Z
 archived: false
